@@ -37,31 +37,24 @@ body {
   }
 }
 
-.active-jobs-panel {
-  margin-bottom: 12px;
-}
-
 .active-jobs-dock {
-  display: none;
+  position: fixed;
+  z-index: 180;
+  max-width: calc(100vw - 16px);
+  touch-action: none;
 }
 
-@media (max-width: 48em) {
-  .has-active-jobs:not(.job-drawer-open) .mantine-AppShell-main {
-    padding-top: 140px;
-  }
+.active-jobs-dock.is-dragging {
+  user-select: none;
+}
 
-  .active-jobs-dock {
-    display: block;
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    top: 72px;
-    z-index: 140;
-  }
+.active-jobs-dock-handle {
+  cursor: grab;
+  user-select: none;
+}
 
-  .job-drawer-open .active-jobs-dock {
-    display: none;
-  }
+.active-jobs-dock.is-dragging .active-jobs-dock-handle {
+  cursor: grabbing;
 }
 
 .brand-mark {

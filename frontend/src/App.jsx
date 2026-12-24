@@ -36,7 +36,7 @@ import {
   IconUserCircle,
 } from "@tabler/icons-react";
 import { api } from "./api.js";
-import { ActiveJobsDock, activeJobs } from "./components/ActiveJobsDock.jsx";
+import { ActiveJobsBell, ActiveJobsDock, activeJobs, useActiveJobsDock } from "./components/ActiveJobsDock.jsx";
 import { JobDrawer } from "./components/JobDrawer.jsx";
 import { NAV_ITEMS, TITLES } from "./constants.js";
 import { AppContext } from "./context.js";
@@ -87,6 +87,7 @@ export default function App() {
   const [addProfileOpened, setAddProfileOpened] = useState(false);
   const [newProfileId, setNewProfileId] = useState("");
   const [bootError, setBootError] = useState("");
+  const jobsDock = useActiveJobsDock(status?.jobs);
 
   const refresh = useCallback(async () => {
     const nextStatus = await api("/api/status");
@@ -288,8 +289,9 @@ export default function App() {
   const authorized = !!status.session?.authorized;
   const cliProblems = (status.cli?.problems || []).join(" ");
   const runningJobs = activeJobs(status.jobs);
+  const jobsWaiting = runningJobs.some((job) => job.status === "waiting_input");
 
-  const shellClass = [jobOpened ? "job-drawer-open" : "", runningJobs.length ? "has-active-jobs" : ""].filter(Boolean).join(" ") || undefined;
+  const shellClass = jobOpened ? "job-drawer-open" : undefined;
 
   return (
     <AppContext.Provider value={contextValue}>
@@ -318,8 +320,9 @@ export default function App() {
               </div>
             </Group>
             <Group gap="xs" wrap="nowrap">
+              <ActiveJobsBell dock={jobsDock} waiting={jobsWaiting} />
               {runningJobs.length ? (
-                <Badge color={runningJobs.some((job) => job.status === "waiting_input") ? "yellow" : "hh"} variant="filled">
+                <Badge color={jobsWaiting ? "yellow" : "hh"} variant="filled">
                   {runningJobs.length} в работе
                 </Badge>
               ) : null}
@@ -383,9 +386,6 @@ export default function App() {
             </Stack>
           </AppShell.Section>
           <AppShell.Section>
-            <ActiveJobsDock jobs={status.jobs} onOpen={openJob} onStop={stopJob} />
-          </AppShell.Section>
-          <AppShell.Section>
             <Stack gap="xs" mt="md">
               <Select
                 label="Профиль"
@@ -420,7 +420,7 @@ export default function App() {
         </AppShell.Main>
       </AppShell>
 
-      <ActiveJobsDock jobs={status.jobs} onOpen={openJob} onStop={stopJob} floating />
+      <ActiveJobsDock dock={jobsDock} onOpen={openJob} onStop={stopJob} />
 
       <JobDrawer
         jobId={jobId}
