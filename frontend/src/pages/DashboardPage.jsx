@@ -15,7 +15,7 @@ import { SectionCard } from "../components/SectionCard.jsx";
 import { useApp } from "../context.js";
 
 export function DashboardPage() {
-  const { status, refresh, startJob, openJob, notifyError, notifyOk } = useApp();
+  const { status, refresh, startJob, openJob, stopJob, notifyError, notifyOk } = useApp();
   const session = status.session;
   const globals = status.state?.global_options || {};
   const [form, setForm] = useState({
@@ -178,9 +178,16 @@ export function DashboardPage() {
                   <Table.Td>{job.status}</Table.Td>
                   <Table.Td>{job.created_at}</Table.Td>
                   <Table.Td>
-                    <Button size="xs" variant="default" onClick={() => openJob(job.id)}>
-                      Открыть
-                    </Button>
+                    <Group gap={6} wrap="nowrap">
+                      <Button size="xs" variant="default" onClick={() => openJob(job.id)}>
+                        Открыть
+                      </Button>
+                      {["running", "waiting_input"].includes(job.status) ? (
+                        <Button size="xs" color="red" variant="light" onClick={() => stopJob(job.id)}>
+                          Стоп
+                        </Button>
+                      ) : null}
+                    </Group>
                   </Table.Td>
                 </Table.Tr>
               ))

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge, Button, Drawer, Group, Stack, Text, TextInput } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { api } from "../api.js";
 import { jobStatusColor } from "../utils.js";
 
@@ -60,13 +61,25 @@ export function JobDrawer({ jobId, opened, onClose, onFinished, onError }) {
   }
 
   const waiting = job?.status === "waiting_input" && job?.prompt;
+  const compact = useMediaQuery("(max-width: 62em)");
 
   return (
     <Drawer
       opened={opened}
       onClose={onClose}
-      position="right"
-      size="lg"
+      position={compact ? "bottom" : "right"}
+      size={compact ? "46%" : 420}
+      offset={compact ? 0 : 12}
+      radius={compact ? 0 : "lg"}
+      withOverlay={false}
+      lockScroll={false}
+      trapFocus={false}
+      closeOnClickOutside={false}
+      closeOnEscape={false}
+      returnFocus={false}
+      padding="md"
+      shadow="xl"
+      classNames={{ content: "job-drawer" }}
       title={
         <Group gap="sm">
           <Text fw={700}>{job ? `${job.operation} · ${job.id}` : "Задача"}</Text>
@@ -78,7 +91,7 @@ export function JobDrawer({ jobId, opened, onClose, onFinished, onError }) {
         </Group>
       }
     >
-      <Stack gap="md">
+      <Stack gap="md" h="100%">
         <Group>
           <Button color="red" variant="light" onClick={stopJob}>
             Остановить
@@ -87,7 +100,7 @@ export function JobDrawer({ jobId, opened, onClose, onFinished, onError }) {
             Скрыть
           </Button>
         </Group>
-        <pre ref={outputRef} className="terminal tall">
+        <pre ref={outputRef} className="terminal tall" style={{ flex: 1 }}>
           {job?.output || ""}
         </pre>
         {waiting ? (
@@ -99,7 +112,6 @@ export function JobDrawer({ jobId, opened, onClose, onFinished, onError }) {
                   style={{ flex: 1 }}
                   value={prompt}
                   onChange={(event) => setPrompt(event.currentTarget.value)}
-                  autoFocus
                 />
                 <Button type="submit">Отправить</Button>
               </Group>

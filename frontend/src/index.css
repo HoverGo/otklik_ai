@@ -15,6 +15,55 @@ body {
   min-width: 0;
 }
 
+.job-drawer {
+  display: flex;
+  flex-direction: column;
+}
+
+.job-drawer .mantine-Drawer-body {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (min-width: 62.0625em) {
+  .job-drawer-open .mantine-AppShell-main {
+    padding-right: 452px;
+  }
+}
+
+@media (max-width: 62em) {
+  .job-drawer-open .mantine-AppShell-main {
+    padding-bottom: 48vh;
+  }
+}
+
+.active-jobs-panel {
+  margin-bottom: 12px;
+}
+
+.active-jobs-dock {
+  display: none;
+}
+
+@media (max-width: 48em) {
+  .has-active-jobs:not(.job-drawer-open) .mantine-AppShell-main {
+    padding-top: 140px;
+  }
+
+  .active-jobs-dock {
+    display: block;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: 72px;
+    z-index: 140;
+  }
+
+  .job-drawer-open .active-jobs-dock {
+    display: none;
+  }
+}
+
 .brand-mark {
   width: 40px;
   height: 40px;
@@ -44,8 +93,8 @@ body {
 }
 
 .terminal.tall {
-  min-height: 360px;
-  max-height: 62vh;
+  min-height: 220px;
+  max-height: calc(100vh - 220px);
 }
 
 .toml-editor textarea {

@@ -36,6 +36,7 @@ import {
   IconUserCircle,
 } from "@tabler/icons-react";
 import { api } from "./api.js";
+import { ActiveJobsDock, activeJobs } from "./components/ActiveJobsDock.jsx";
 import { JobDrawer } from "./components/JobDrawer.jsx";
 import { NAV_ITEMS, TITLES } from "./constants.js";
 import { AppContext } from "./context.js";
@@ -138,6 +139,20 @@ export default function App() {
     return undefined;
   }, [refresh, view]);
 
+  const refreshJobs = useCallback(() => {
+    api("/api/jobs")
+      .then((jobs) => {
+        setStatus((prev) => (prev ? { ...prev, jobs } : prev));
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    refreshJobs();
+    const timer = setInterval(refreshJobs, 1500);
+    return () => clearInterval(timer);
+  }, [refreshJobs]);
+
   useEffect(() => {
     if (["apply", "chats", "resumes"].includes(view) && status) {
       loadResumes({
@@ -158,19 +173,34 @@ export default function App() {
             profile_id: status?.profile,
           }),
         });
+        setStatus((prev) => {
+          if (!prev) return prev;
+          const jobs = [job, ...(prev.jobs || []).filter((item) => item.id !== job.id)];
+          return { ...prev, jobs };
+        });
         setJobId(job.id);
         setJobOpened(true);
+        refreshJobs();
       } catch (err) {
         notifyError(err.message);
       }
     },
-    [status],
+    [refreshJobs, status],
   );
 
   const openJob = useCallback((id) => {
     setJobId(id);
     setJobOpened(true);
   }, []);
+
+  const stopJob = useCallback(async (id) => {
+    try {
+      await api(`/api/jobs/${id}/stop`, { method: "POST" });
+      refreshJobs();
+    } catch (err) {
+      notifyError(err.message);
+    }
+  }, [refreshJobs]);
 
   async function changeProfile(id) {
     try {
@@ -223,10 +253,11 @@ export default function App() {
       loadResumes,
       startJob,
       openJob,
+      stopJob,
       notifyError,
       notifyOk,
     }),
-    [status, presets, resumes, resumesError, refresh, loadResumes, startJob, openJob],
+    [status, presets, resumes, resumesError, refresh, loadResumes, startJob, openJob, stopJob],
   );
 
   const pages = {
@@ -256,10 +287,15 @@ export default function App() {
   const cliOk = !!status.cli?.ok;
   const authorized = !!status.session?.authorized;
   const cliProblems = (status.cli?.problems || []).join(" ");
+  const runningJobs = activeJobs(status.jobs);
+
+  const shellClass = [jobOpened ? "job-drawer-open" : "", runningJobs.length ? "has-active-jobs" : ""].filter(Boolean).join(" ") || undefined;
 
   return (
     <AppContext.Provider value={contextValue}>
+      <div className={shellClass}>
       <AppShell
+        className={shellClass}
         padding="lg"
         header={{ height: { base: 64, sm: 78 } }}
         navbar={{
@@ -282,6 +318,11 @@ export default function App() {
               </div>
             </Group>
             <Group gap="xs" wrap="nowrap">
+              {runningJobs.length ? (
+                <Badge color={runningJobs.some((job) => job.status === "waiting_input") ? "yellow" : "hh"} variant="filled">
+                  {runningJobs.length} в работе
+                </Badge>
+              ) : null}
               <Badge color={cliOk ? "teal" : "red"} variant="light" visibleFrom="sm">
                 {cliOk ? "CLI подключён" : "CLI не найден"}
               </Badge>
@@ -342,6 +383,9 @@ export default function App() {
             </Stack>
           </AppShell.Section>
           <AppShell.Section>
+            <ActiveJobsDock jobs={status.jobs} onOpen={openJob} onStop={stopJob} />
+          </AppShell.Section>
+          <AppShell.Section>
             <Stack gap="xs" mt="md">
               <Select
                 label="Профиль"
@@ -376,6 +420,8 @@ export default function App() {
         </AppShell.Main>
       </AppShell>
 
+      <ActiveJobsDock jobs={status.jobs} onOpen={openJob} onStop={stopJob} floating />
+
       <JobDrawer
         jobId={jobId}
         opened={jobOpened}
@@ -394,6 +440,7 @@ export default function App() {
           <Button onClick={addProfile}>Создать</Button>
         </Stack>
       </Modal>
+      </div>
     </AppContext.Provider>
   );
 }

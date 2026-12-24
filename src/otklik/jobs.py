@@ -159,7 +159,10 @@ class JobManager:
     def stop(self, job_id: str) -> Job:
         job = self.get(job_id)
         if job._proc is not None and job.status in {"running", "waiting_input"}:
+            with job._lock:
+                job.status = "stopped"
             kill_process(job._proc)
+            job.notify()
         return job
 
     def _append(self, job: Job, chunk: str) -> None:
