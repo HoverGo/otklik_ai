@@ -83,6 +83,7 @@ export const LABEL_OPTIONS = [
   ["accredited_it", "Аккредитованные ИТ-компании"],
   ["low_performance", "Меньше 10 откликов"],
   ["internship", "Только стажировки"],
+  ["accept_labor_contract", "Трудовой договор"],
   ["accept_kids", "Доступно с 14 лет"],
   ["accept_teens", "Доступно с 16 лет"],
 ];
