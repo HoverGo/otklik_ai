@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Отклик</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">О</div>
+        <div>
+          <strong>Отклик</strong>
+          <span>кабинет соискателя</span>
+        </div>
+      </div>
+      <nav id="nav">
+        <button data-view="dashboard" class="active">Главная</button>
+        <button data-view="auth">Авторизация</button>
+        <button data-view="resumes">Резюме</button>
+        <button data-view="apply">Отклики</button>
+        <button data-view="chats">Автоответчик</button>
+        <button data-view="clear">Очистка откликов</button>
+        <button data-view="config">Настройки</button>
+        <button data-view="logs">Логи</button>
+        <button data-view="api">API</button>
+        <button data-view="schedule">Расписание</button>
+        <button data-view="console">Консоль</button>
+      </nav>
+      <div class="sidebar-foot">
+        <label>Профиль</label>
+        <select id="profileSelect"></select>
+        <div class="profile-actions">
+          <button id="addProfileBtn" class="ghost">Добавить</button>
+          <button id="delProfileBtn" class="ghost danger">Удалить</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Главная</h1>
+          <p id="pageSubtitle">Отклики, резюме и автоответчик в браузере</p>
+        </div>
+        <div class="topbar-meta">
+          <span id="cliBadge" class="badge">CLI</span>
+          <span id="authBadge" class="badge">сессия</span>
+          <button id="refreshBtn" class="ghost">Обновить</button>
+        </div>
+      </header>
+
+      <section id="banner" class="banner hidden"></section>
+
+      <section id="view-dashboard" class="view"></section>
+      <section id="view-auth" class="view hidden"></section>
+      <section id="view-resumes" class="view hidden"></section>
+      <section id="view-apply" class="view hidden"></section>
+      <section id="view-chats" class="view hidden"></section>
+      <section id="view-clear" class="view hidden"></section>
+      <section id="view-config" class="view hidden"></section>
+      <section id="view-logs" class="view hidden"></section>
+      <section id="view-api" class="view hidden"></section>
+      <section id="view-schedule" class="view hidden"></section>
+      <section id="view-console" class="view hidden"></section>
+    </main>
+  </div>
+
+  <div id="jobDrawer" class="drawer hidden">
+    <div class="drawer-head">
+      <div>
+        <strong id="jobTitle">Задача</strong>
+        <span id="jobStatus" class="badge"></span>
+      </div>
+      <div class="row">
+        <button id="stopJobBtn" class="danger">Остановить</button>
+        <button id="closeJobBtn" class="ghost">Скрыть</button>
+      </div>
+    </div>
+    <pre id="jobOutput" class="terminal"></pre>
+    <form id="promptForm" class="prompt hidden">
+      <label id="promptLabel">Ввод</label>
+      <div class="row">
+        <input id="promptInput" autocomplete="off" />
+        <button type="submit">Отправить</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
