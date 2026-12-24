@@ -1,0 +1,56 @@
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(211, 18, 42, 0.08), transparent 26%),
+    #f4f6f8;
+}
+
+.mantine-AppShell-main {
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mantine-color-hh-6);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.terminal {
+  margin: 0;
+  padding: 14px;
+  min-height: 220px;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #e8edf2;
+  background: #14181f;
+  border-radius: 12px;
+}
+
+.terminal.tall {
+  min-height: 360px;
+  max-height: 62vh;
+}
+
+.toml-editor textarea {
+  min-height: 360px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.45;
+}

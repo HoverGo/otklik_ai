@@ -146,8 +146,65 @@ def api_status() -> dict[str, Any]:
     }
 
 
+def _extract_json_object(text: str) -> Any:
+    start = text.find("{")
+    end = text.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError("CLI не вернул JSON со списком резюме")
+    return json.loads(text[start : end + 1])
+
+
+def fetch_resumes(profile_id: str) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    page = 0
+    while True:
+        result = run_cli(
+            operation="call-api",
+            params={
+                "method": "GET",
+                "endpoint": "/resumes/mine",
+                "args": [f"per_page=100", f"page={page}"],
+            },
+            global_options=merged_globals({"verbosity": 0, "profile_id": profile_id}),
+            timeout=60,
+        )
+        if not result["ok"]:
+            detail = (result["stderr"] or result["stdout"] or "Не удалось получить резюме").strip()
+            raise CliError(detail)
+        payload = _extract_json_object(result["stdout"] or "")
+        page_items = payload.get("items") or []
+        for item in page_items:
+            status = item.get("status") or {}
+            items.append(
+                {
+                    "id": str(item.get("id") or ""),
+                    "title": item.get("title") or "Без названия",
+                    "status": status.get("name") or status.get("id") or "",
+                    "status_id": status.get("id") or "",
+                }
+            )
+        pages = int(payload.get("pages") or 1)
+        page += 1
+        if page >= pages or not page_items:
+            break
+    return [item for item in items if item["id"]]
+
+
+@app.get("/api/resumes")
+def api_resumes() -> dict[str, Any]:
+    profile = active_profile()
+    if not token_status(profile)["authorized"]:
+        raise HTTPException(401, "Нужна авторизация, чтобы загрузить резюме с HH")
+    try:
+        items = fetch_resumes(profile)
+    except (CliError, ValueError, json.JSONDecodeError) as ex:
+        raise HTTPException(400, str(ex)) from ex
+    return {"profile": profile, "items": items}
+
+
 @app.get("/api/help")
 def api_help(operation: str | None = None) -> dict[str, Any]:
+
     extra = [operation, "-h"] if operation else ["-h"]
     try:
         result = run_cli(extra_argv=extra, timeout=20)

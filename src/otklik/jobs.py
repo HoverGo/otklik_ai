@@ -101,7 +101,7 @@ class JobManager:
         return job
 
     def running_jobs(self) -> list[Job]:
-        return [job for job in self._jobs.values() if job.status == "running"]
+        return [job for job in self._jobs.values() if job.status in {"running", "waiting_input"}]
 
     def start(
         self,
@@ -136,7 +136,12 @@ class JobManager:
     def send_input(self, job_id: str, text: str) -> Job:
         job = self.get(job_id)
         proc = job._proc
-        if job.status != "running" or proc is None or proc.stdin is None:
+        if (
+            job.status not in {"running", "waiting_input"}
+            or proc is None
+            or proc.stdin is None
+            or proc.poll() is not None
+        ):
             raise RuntimeError("Задача уже завершена")
         payload = text if text.endswith("\n") else text + "\n"
         proc.stdin.write(payload.encode("utf-8"))
@@ -144,6 +149,8 @@ class JobManager:
         with job._lock:
             job.output += text + "\n"
             job.prompt = None
+            if job.status == "waiting_input":
+                job.status = "running"
             if len(job.output) > MAX_OUTPUT_CHARS:
                 job.output = job.output[-MAX_OUTPUT_CHARS:]
         job.notify()
@@ -151,7 +158,7 @@ class JobManager:
 
     def stop(self, job_id: str) -> Job:
         job = self.get(job_id)
-        if job._proc is not None and job.status == "running":
+        if job._proc is not None and job.status in {"running", "waiting_input"}:
             kill_process(job._proc)
         return job
 
